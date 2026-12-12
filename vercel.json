@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/signup", "destination": "/signup.html" },
+    { "source": "/join", "destination": "/join.html" },
+    { "source": "/app", "destination": "/app/index.html" },
+    { "source": "/control", "destination": "/control/index.html" },
+    { "source": "/", "destination": "/index.html" }
+  ]
+}

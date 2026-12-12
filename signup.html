@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign Up — Jurupinjam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.38.1"></script>
+<style>
+:root{--ink:#101216;--ink-2:#161920;--rule:#272C35;--rule-soft:#1E222A;--paper:#E9E7E2;--muted:#8B909B;--faint:#5C6270;--gold:#D9B166;--gold-bright:#EBC77F;--red:#C4553D;--green:#7F9E6A;--disp:"IBM Plex Serif",Georgia,serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--pad:clamp(20px,5vw,64px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.6}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.band{border-top:1px solid var(--rule);padding:clamp(48px,7vw,96px) var(--pad)}
+.band:first-of-type{border-top:none}
+.wrap{max-width:1120px;margin:0 auto}
+
+header{position:sticky;top:0;z-index:50;background:rgba(16,18,22,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.nav{max-width:1120px;margin:0 auto;padding:14px var(--pad);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mark{font-family:var(--disp);font-size:21px;font-weight:600;color:var(--gold-bright);letter-spacing:-.02em;text-decoration:none}
+.mark span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;margin-top:1px}
+.nav-actions{display:flex;align-items:center;gap:10px}
+
+.nav-tabs{display:flex;gap:24px}
+.nav-tab{background:none;border:none;color:var(--muted);font-size:12px;font-weight:500;padding:8px 0;border-bottom:2px solid transparent;transition:.15s;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.nav-tab:hover{color:var(--paper)}
+.nav-tab.active{color:var(--gold-bright);border-bottom-color:var(--gold-bright)}
+
+h1,h2,h3{font-family:var(--disp);font-weight:500;letter-spacing:-.015em;line-height:1.12}
+h2{font-size:clamp(26px,3.6vw,40px)}
+
+.form{max-width:560px;margin-top:32px}
+.f{margin-bottom:16px}
+.f label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.f input,.f select,.f textarea{width:100%;background:var(--ink-2);border:1px solid var(--rule);color:var(--paper);padding:10px 12px;font-family:var(--body);font-size:14px;transition:.15s}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--gold);outline:none}
+
+.btn{font-family:var(--body);font-size:14px;font-weight:500;padding:9px 16px;border:1px solid var(--rule);background:transparent;color:var(--paper);cursor:pointer;text-decoration:none;display:inline-block;transition:.15s}
+.btn:hover{border-color:var(--faint)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1A1508;font-weight:600}
+.btn.gold:hover{background:var(--gold-bright);border-color:var(--gold-bright)}
+.btn.lg{padding:13px 26px;font-size:15px}
+
+.alert{padding:12px;border-radius:4px;font-size:13px;margin-bottom:16px;display:none;font-family:var(--mono)}
+.alert.show{display:block}
+.alert.error{background:rgba(196,85,61,.1);border:1px solid rgba(196,85,61,.3);color:var(--red)}
+.alert.success{background:rgba(127,158,106,.1);border:1px solid rgba(127,158,106,.3);color:var(--green)}
+
+.form-note{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a href="/" class="mark">Jurupinjam<span>Loan management</span></a>
+    <div class="nav-actions">
+      <div class="nav-tabs">
+        <a href="/signup" class="nav-tab active" id="tabSignup">Sign Up</a>
+        <a href="/app" class="nav-tab" id="tabLogin">Log In</a>
+        <a href="/#access" class="nav-tab" id="tabRequest">Request Access</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap">
+      <h2>Create Your Account</h2>
+      <div class="form">
+        <div id="signupError" class="alert error"></div>
+        <div id="signupSuccess" class="alert success"></div>
+        
+        <div class="f">
+          <label>Company Name *</label>
+          <input type="text" id="companyName" placeholder="e.g. GM Capital Resources">
+        </div>
+        <div class="f">
+          <label>Licence Number (WL) *</label>
+          <input type="text" id="licenceNumber" placeholder="e.g. WL7931">
+        </div>
+        <div class="f">
+          <label>Full Name *</label>
+          <input type="text" id="adminName" placeholder="e.g. Kenneth Karnan">
+        </div>
+        <div class="f">
+          <label>Email *</label>
+          <input type="email" id="adminEmail" placeholder="kenneth@gmc.asia">
+        </div>
+        <div class="f">
+          <label>Password *</label>
+          <input type="password" id="adminPassword" placeholder="••••••">
+        </div>
+        <div class="f">
+          <label>Confirm Password *</label>
+          <input type="password" id="adminPasswordConfirm" placeholder="••••••">
+        </div>
+        <button class="btn gold lg" onclick="signup()">Create Company</button>
+        <div class="form-note">Password must be at least 8 characters</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://lbqcowpmvqpimiseamzl.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxicWNvd3BtdnFwaW1pc2VhbXpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1NjQxMjIsImV4cCI6MjEwMjE0MDEyMn0.LN9i0Akp5iehjWxO0U0G0E9eYCI5noHzX2bv7ylJrcQ';
+
+let sb = null;
+
+// Wait for Supabase to load
+function initSupabase() {
+  if (window.supabase && window.supabase.createClient) {
+    const { createClient } = window.supabase;
+    sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    console.log('Supabase initialized');
+  } else {
+    setTimeout(initSupabase, 100);
+  }
+}
+
+initSupabase();
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function showSuccess(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+async function signup() {
+  if (!sb) {
+    showError('signupError', 'System initializing... please wait and try again');
+    return;
+  }
+
+  const companyName = document.getElementById('companyName').value.trim();
+  const licenceNumber = document.getElementById('licenceNumber').value.trim();
+  const adminName = document.getElementById('adminName').value.trim();
+  const adminEmail = document.getElementById('adminEmail').value.trim();
+  const adminPassword = document.getElementById('adminPassword').value;
+  const adminPasswordConfirm = document.getElementById('adminPasswordConfirm').value;
+
+  if (!companyName || !licenceNumber || !adminName || !adminEmail || !adminPassword) {
+    showError('signupError', 'Please fill in all required fields');
+    return;
+  }
+  if (adminPassword !== adminPasswordConfirm) {
+    showError('signupError', 'Passwords do not match');
+    return;
+  }
+  if (adminPassword.length < 8) {
+    showError('signupError', 'Password must be at least 8 characters');
+    return;
+  }
+
+  try {
+    // Pass the company details as user metadata rather than writing them to
+    // the database right away. If "Confirm email" is on, Supabase won't
+    // return a session until the user clicks the confirmation link, and
+    // without a session there's no authenticated request to satisfy the
+    // companies/profiles RLS policies. The company + profile rows get
+    // created on first login instead — see afterAuth() in /app, which reads
+    // this metadata off the confirmed user.
+    const { data: authData, error: authError } = await sb.auth.signUp({
+      email: adminEmail,
+      password: adminPassword,
+      options: {
+        emailRedirectTo: window.location.origin + '/app',
+        data: {
+          pending_company_name: companyName,
+          pending_licence_no: licenceNumber,
+          pending_admin_name: adminName,
+        },
+      },
+    });
+    if (authError) {
+      showError('signupError', 'Auth error: ' + authError.message);
+      return;
+    }
+
+    // Supabase doesn't return an explicit error when the email already
+    // belongs to an existing account — it returns a user object with an
+    // empty identities array instead, to avoid leaking whether an email is
+    // registered. That's our signal to reject it clearly, rather than
+    // silently showing a fake "check your email" success for an account
+    // that isn't actually being created.
+    if (authData?.user?.identities && authData.user.identities.length === 0) {
+      showError('signupError', 'This email already has an account on Jurupinjam. Please use a different email address, or log in instead if this is your account.');
+      return;
+    }
+
+    if (!authData.session) {
+      // Email confirmation is required — nothing to write to the database
+      // yet. The user finishes setup automatically the first time they log
+      // in after confirming their address.
+      showSuccess('signupSuccess', '✓ Almost there — check your email and click the confirmation link. Once confirmed, log in at /app to finish setting up your company.');
+      return;
+    }
+
+    // Email confirmation is off (e.g. local/testing), so a session exists
+    // immediately — safe to create the company and profile right now.
+    const newCompanyId = crypto.randomUUID();
+    const { error: companyError } = await sb.from('companies').insert({
+      id: newCompanyId,
+      name: companyName,
+      licence_no: licenceNumber,
+    });
+    if (companyError) {
+      showError('signupError', 'Error: ' + companyError.message);
+      return;
+    }
+
+    const { error: profileError } = await sb.from('profiles').insert({
+      id: authData.user.id,
+      email: adminEmail,
+      name: adminName,
+      company_id: newCompanyId,
+      role: 'company_admin',
+    });
+    if (profileError) {
+      showError('signupError', 'Error: ' + profileError.message);
+      return;
+    }
+
+    showSuccess('signupSuccess', '✓ Company created! Redirecting to dashboard...');
+    setTimeout(() => window.location.href = '/app', 2000);
+  } catch (error) {
+    showError('signupError', 'Error: ' + error.message);
+  }
+}
+
+/* Highlight active tab */
+if (document.getElementById('tabSignup')) {
+  document.getElementById('tabSignup').classList.add('active');
+}
+</script>
+
+</body>
+</html>

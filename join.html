@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Your Team — Jurupinjam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.38.1"></script>
+<style>
+:root{--ink:#101216;--ink-2:#161920;--rule:#272C35;--rule-soft:#1E222A;--paper:#E9E7E2;--muted:#8B909B;--faint:#5C6270;--gold:#D9B166;--gold-bright:#EBC77F;--red:#C4553D;--green:#7F9E6A;--disp:"IBM Plex Serif",Georgia,serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--pad:clamp(20px,5vw,64px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.6}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.band{border-top:1px solid var(--rule);padding:clamp(48px,7vw,96px) var(--pad)}
+.band:first-of-type{border-top:none}
+.wrap{max-width:1120px;margin:0 auto}
+
+header{position:sticky;top:0;z-index:50;background:rgba(16,18,22,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.nav{max-width:1120px;margin:0 auto;padding:14px var(--pad);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mark{font-family:var(--disp);font-size:21px;font-weight:600;color:var(--gold-bright);letter-spacing:-.02em;text-decoration:none}
+.mark span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;margin-top:1px}
+
+h1,h2,h3{font-family:var(--disp);font-weight:500;letter-spacing:-.015em;line-height:1.12}
+h2{font-size:clamp(26px,3.6vw,40px)}
+
+.form{max-width:560px;margin-top:32px}
+.f{margin-bottom:16px}
+.f label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.f input{width:100%;background:var(--ink-2);border:1px solid var(--rule);color:var(--paper);padding:10px 12px;font-family:var(--body);font-size:14px;transition:.15s}
+.f input:focus{border-color:var(--gold);outline:none}
+
+.btn{font-family:var(--body);font-size:14px;font-weight:500;padding:9px 16px;border:1px solid var(--rule);background:transparent;color:var(--paper);cursor:pointer;text-decoration:none;display:inline-block;transition:.15s}
+.btn:hover{border-color:var(--faint)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1A1508;font-weight:600}
+.btn.gold:hover{background:var(--gold-bright);border-color:var(--gold-bright)}
+.btn.lg{padding:13px 26px;font-size:15px}
+
+.alert{padding:12px;border-radius:4px;font-size:13px;margin-bottom:16px;display:none;font-family:var(--mono)}
+.alert.show{display:block}
+.alert.error{background:rgba(196,85,61,.1);border:1px solid rgba(196,85,61,.3);color:var(--red)}
+.alert.success{background:rgba(127,158,106,.1);border:1px solid rgba(127,158,106,.3);color:var(--green)}
+
+.form-note{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:12px}
+.sub{color:var(--muted);font-size:14px;margin-top:8px}
+.checking{color:var(--muted);font-size:14px;margin-top:24px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a href="/" class="mark">Jurupinjam<span>Loan management</span></a>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap">
+      <h2>Join Your Team</h2>
+      <div id="checking" class="checking">Checking your invite link…</div>
+
+      <div id="invalidState" class="form" style="display:none">
+        <div class="alert error show" id="invalidMsg"></div>
+        <a href="/" class="btn">Back to home</a>
+      </div>
+
+      <div id="joinForm" class="form" style="display:none">
+        <p class="sub">You've been invited to join <strong id="inviteCompanyName"></strong> as an agent.</p>
+        <div id="joinError" class="alert error" style="margin-top:20px"></div>
+        <div id="joinSuccess" class="alert success"></div>
+
+        <div class="f">
+          <label>Full Name *</label>
+          <input type="text" id="agentName" placeholder="e.g. Ahmad Faizal">
+        </div>
+        <div class="f">
+          <label>Email *</label>
+          <input type="email" id="agentEmail" placeholder="you@example.com">
+        </div>
+        <div class="f">
+          <label>Password *</label>
+          <input type="password" id="agentPassword" placeholder="••••••">
+        </div>
+        <div class="f">
+          <label>Confirm Password *</label>
+          <input type="password" id="agentPasswordConfirm" placeholder="••••••">
+        </div>
+        <button class="btn gold lg" id="joinBtn" onclick="join()">Join Team</button>
+        <div class="form-note">Password must be at least 8 characters</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://lbqcowpmvqpimiseamzl.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxicWNvd3BtdnFwaW1pc2VhbXpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1NjQxMjIsImV4cCI6MjEwMjE0MDEyMn0.LN9i0Akp5iehjWxO0U0G0E9eYCI5noHzX2bv7ylJrcQ';
+
+let sb = null;
+
+function initSupabase() {
+  if (window.supabase && window.supabase.createClient) {
+    const { createClient } = window.supabase;
+    sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    checkInvite();
+  } else {
+    setTimeout(initSupabase, 100);
+  }
+}
+initSupabase();
+
+function getToken() {
+  return new URLSearchParams(window.location.search).get('token');
+}
+
+function showInvalid(msg) {
+  document.getElementById('checking').style.display = 'none';
+  document.getElementById('invalidMsg').textContent = msg;
+  document.getElementById('invalidState').style.display = 'block';
+}
+
+async function checkInvite() {
+  const token = getToken();
+  if (!token) { showInvalid('This invite link is missing its token — ask your admin to resend it.'); return; }
+
+  try {
+    const { data, error } = await sb.rpc('validate_agent_invite', { p_token: token });
+    if (error || !data || !data[0]) {
+      showInvalid('Could not validate this invite link. It may be malformed — ask your admin to resend it.');
+      return;
+    }
+    const info = data[0];
+    if (!info.valid) {
+      showInvalid(info.reason || 'This invite link is not valid.');
+      return;
+    }
+    document.getElementById('inviteCompanyName').textContent = info.company_name;
+    document.getElementById('checking').style.display = 'none';
+    document.getElementById('joinForm').style.display = 'block';
+  } catch (e) {
+    showInvalid('Error checking invite: ' + e.message);
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('joinError');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function showSuccess(msg) {
+  const el = document.getElementById('joinSuccess');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+async function join() {
+  const token = getToken();
+  const name = document.getElementById('agentName').value.trim();
+  const email = document.getElementById('agentEmail').value.trim();
+  const password = document.getElementById('agentPassword').value;
+  const passwordConfirm = document.getElementById('agentPasswordConfirm').value;
+
+  if (!name || !email || !password) { showError('Please fill in all required fields'); return; }
+  if (password !== passwordConfirm) { showError('Passwords do not match'); return; }
+  if (password.length < 8) { showError('Password must be at least 8 characters'); return; }
+
+  const btn = document.getElementById('joinBtn');
+  btn.disabled = true;
+
+  try {
+    const { data: authData, error: authError } = await sb.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin + '/app',
+        data: {
+          invite_token: token,
+          pending_agent_name: name,
+        },
+      },
+    });
+    if (authError) {
+      showError('Error: ' + authError.message);
+      btn.disabled = false;
+      return;
+    }
+
+    // Supabase doesn't return an explicit error when the email already
+    // belongs to an existing account (it deliberately avoids leaking that
+    // an email is registered) — instead it returns a user object with an
+    // empty identities array. That's our signal to reject it clearly,
+    // rather than silently showing a fake "check your email" success for
+    // an account that isn't actually being created.
+    if (authData?.user?.identities && authData.user.identities.length === 0) {
+      showError('This email already has an account on Jurupinjam (for example, as a company admin elsewhere). An agent needs to sign up with a different email address than any existing login.');
+      btn.disabled = false;
+      return;
+    }
+
+    if (!authData.session) {
+      // Email confirmation is required — the invite gets redeemed and the
+      // profile created automatically on first login, once confirmed.
+      showSuccess('✓ Check your email to confirm your address. Once confirmed, log in at /app to finish joining.');
+      document.getElementById('joinForm').querySelectorAll('input,button').forEach(el => el.disabled = true);
+      return;
+    }
+
+    // Email confirmation is off — a session exists immediately, so we can
+    // redeem the invite and create the profile right now.
+    const { data: redeemed, error: redeemError } = await sb.rpc('redeem_agent_invite', { p_token: token });
+    if (redeemError || !redeemed || !redeemed[0]) {
+      showError('This invite is no longer valid: ' + (redeemError?.message || 'unknown error'));
+      btn.disabled = false;
+      return;
+    }
+
+    const { error: profileError } = await sb.from('profiles').insert({
+      id: authData.user.id,
+      email,
+      name,
+      company_id: redeemed[0].company_id,
+      role: 'agent',
+    });
+    if (profileError) {
+      showError('Error: ' + profileError.message);
+      btn.disabled = false;
+      return;
+    }
+
+    showSuccess('✓ You\'re in! Redirecting...');
+    setTimeout(() => window.location.href = '/app', 1500);
+  } catch (error) {
+    showError('Error: ' + error.message);
+    btn.disabled = false;
+  }
+}
+</script>
+
+</body>
+</html>

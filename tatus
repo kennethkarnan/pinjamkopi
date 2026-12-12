@@ -1,0 +1,5 @@
+[33m96c8b4c[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m Fix signup auth method, load company data, remove hardcoded login creds
+[33m9b2aa34[m Fix Supabase CDN version and initialization
+[33m20af137[m Fix Supabase initialization on signup page
+[33m4fea824[m Remove logout confirmation dialog
+[33ma499ee8[m Fix logout to redirect to landing page

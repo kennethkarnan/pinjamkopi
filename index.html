@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jurupinjam — Loan management for lenders</title>
+<meta name="description" content="Loan book, agents, payments and Schedule J agreements in one system. Built for Malaysian lenders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#101216;
+  --ink-2:#161920;
+  --rule:#272C35;
+  --rule-soft:#1E222A;
+  --paper:#E9E7E2;
+  --muted:#8B909B;
+  --faint:#5C6270;
+  --gold:#D9B166;
+  --gold-bright:#EBC77F;
+  --red:#C4553D;
+  --green:#7F9E6A;
+  --disp:"IBM Plex Serif",Georgia,serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --pad:clamp(20px,5vw,64px);
+}
+html[lang="ta"]{
+  --disp:"Noto Serif Tamil","IBM Plex Serif",Georgia,serif;
+  --body:"Noto Sans Tamil","IBM Plex Sans",system-ui,sans-serif;
+}
+html[lang="ta"] h1,html[lang="ta"] h2{letter-spacing:0;line-height:1.28}
+html[lang="ta"] .lede,html[lang="ta"] p{line-height:1.8}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);color:var(--paper);
+  font-family:var(--body);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.band{border-top:1px solid var(--rule);padding:clamp(48px,7vw,96px) var(--pad)}
+.band:first-of-type{border-top:none}
+.wrap{max-width:1120px;margin:0 auto}
+
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);
+}
+html[lang="ta"] .eyebrow{letter-spacing:.04em;text-transform:none;font-size:12px}
+
+h1,h2,h3{font-family:var(--disp);font-weight:500;letter-spacing:-.015em;line-height:1.12}
+h1{font-size:clamp(38px,6.2vw,68px)}
+h2{font-size:clamp(26px,3.6vw,40px)}
+h3{font-size:19px;line-height:1.3}
+p{color:var(--muted)}
+.lede{font-size:clamp(16px,1.6vw,19px);line-height:1.65;max-width:56ch}
+
+header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(16,18,22,.88);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--rule);
+}
+.nav{
+  max-width:1120px;margin:0 auto;padding:14px var(--pad);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.mark{font-family:var(--disp);font-size:21px;font-weight:600;color:var(--gold-bright);letter-spacing:-.02em;text-decoration:none}
+.mark span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;margin-top:1px}
+html[lang="ta"] .mark span{letter-spacing:.02em;font-size:10px;text-transform:none}
+.nav-actions{display:flex;align-items:center;gap:10px}
+
+.nav-tabs{display:flex;gap:24px}
+.nav-tab{background:none;border:none;color:var(--muted);font-size:12px;font-weight:500;padding:8px 0;border-bottom:2px solid transparent;transition:.15s;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.nav-tab:hover{color:var(--paper)}
+.nav-tab.active{color:var(--gold-bright);border-bottom-color:var(--gold-bright)}
+
+.btn{
+  font-family:var(--body);font-size:14px;font-weight:500;
+  padding:9px 16px;border:1px solid var(--rule);
+  background:transparent;color:var(--paper);
+  cursor:pointer;text-decoration:none;display:inline-block;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.btn:hover{border-color:var(--faint)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1A1508;font-weight:600}
+.btn.gold:hover{background:var(--gold-bright);border-color:var(--gold-bright)}
+.btn.lg{padding:13px 26px;font-size:15px}
+
+.hero{padding-top:clamp(56px,8vw,104px)}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:clamp(40px,5vw,64px)}
+@media(min-width:960px){.hero-grid{grid-template-columns:1.02fr .98fr;align-items:start}}
+.hero h1{margin:18px 0 22px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;align-items:center}
+.cta-note{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.02em}
+html[lang="ta"] .cta-note{font-family:var(--body);font-size:12.5px}
+
+.ledger{border:1px solid var(--rule);background:var(--ink-2)}
+.ledger-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:13px 18px;border-bottom:1px solid var(--rule);
+}
+.ledger-head .t{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+html[lang="ta"] .ledger-head .t{font-family:var(--body);letter-spacing:0;text-transform:none;font-size:12.5px}
+.ledger-head .d{font-family:var(--mono);font-size:11px;color:var(--faint)}
+table{width:100%;border-collapse:collapse}
+th{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--faint);font-weight:500;text-align:left;
+  padding:10px 18px;border-bottom:1px solid var(--rule);
+}
+html[lang="ta"] th{font-family:var(--body);letter-spacing:0;text-transform:none;font-size:11.5px}
+th.n,td.n{text-align:right}
+td{padding:11px 18px;border-bottom:1px solid var(--rule-soft);font-size:13.5px}
+tbody tr:last-child td{border-bottom:none}
+td.name{font-weight:500;color:var(--paper)}
+td.n{font-family:var(--mono);font-size:13px;letter-spacing:-.02em}
+td.due{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.arrears{color:var(--red)}
+.ok{color:var(--green)}
+.ledger-foot{
+  display:flex;justify-content:space-between;
+  padding:12px 18px;border-top:1px solid var(--rule);
+  font-family:var(--mono);font-size:11.5px;color:var(--faint);
+}
+html[lang="ta"] .ledger-foot{font-family:var(--body);font-size:12.5px}
+.ledger-foot b{color:var(--gold);font-weight:500;font-family:var(--mono)}
+
+.row-in{opacity:0;transform:translateY(6px);animation:rise .5s ease forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.row-in{animation:none;opacity:1;transform:none}}
+
+.entries{border-top:1px solid var(--rule);margin-top:34px}
+.entry{
+  display:grid;grid-template-columns:1fr;gap:6px;
+  padding:22px 0;border-bottom:1px solid var(--rule-soft);
+}
+@media(min-width:760px){
+  .entry{grid-template-columns:34px 220px 1fr;gap:24px;align-items:baseline}
+}
+.entry .no{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.06em}
+.entry h3{color:var(--paper)}
+.entry p{font-size:14.5px;max-width:58ch}
+
+.split{display:grid;grid-template-columns:1fr;gap:clamp(28px,4vw,56px)}
+@media(min-width:860px){.split{grid-template-columns:1fr 1fr}}
+
+.convert{display:grid;grid-template-columns:1fr;gap:20px;margin-top:36px;align-items:center}
+@media(min-width:860px){.convert{grid-template-columns:1fr 44px 1fr}}
+.slab{border:1px solid var(--rule);padding:20px}
+.slab .cap{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+html[lang="ta"] .slab .cap{font-family:var(--body);letter-spacing:0;text-transform:none;font-size:12px}
+.messy{font-family:var(--mono);font-size:12px;line-height:2;color:var(--muted);white-space:nowrap;overflow-x:auto}
+.messy s{color:var(--faint)}
+.clean{font-family:var(--mono);font-size:12px;line-height:2}
+.clean .k{color:var(--faint);display:inline-block;min-width:96px}
+.clean .v{color:var(--paper)}
+.arrow{text-align:center;font-family:var(--mono);color:var(--gold);font-size:18px}
+@media(max-width:859px){.arrow{transform:rotate(90deg);padding:4px 0}}
+
+.roles{border-top:1px solid var(--rule);margin-top:32px}
+.role{padding:20px 0;border-bottom:1px solid var(--rule-soft);display:grid;grid-template-columns:1fr;gap:5px}
+@media(min-width:760px){.role{grid-template-columns:190px 1fr;gap:24px;align-items:baseline}}
+.role .who{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}
+html[lang="ta"] .role .who{font-family:var(--body);letter-spacing:0;text-transform:none;font-size:14px}
+.role p{font-size:14.5px}
+
+.tiers{margin-top:34px;border-top:1px solid var(--rule)}
+.tier{display:grid;grid-template-columns:1fr;gap:8px;padding:24px 0;border-bottom:1px solid var(--rule-soft)}
+@media(min-width:760px){.tier{grid-template-columns:160px 1fr 150px;gap:24px;align-items:baseline}}
+.tier .nm{font-family:var(--disp);font-size:20px;color:var(--paper)}
+.tier .sz{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+html[lang="ta"] .tier .sz{font-family:var(--body);font-size:13.5px}
+.tier .pr{font-family:var(--mono);font-size:17px;color:var(--gold);text-align:left}
+@media(min-width:760px){.tier .pr{text-align:right}}
+.tier .pr small{display:block;font-size:10.5px;color:var(--faint);letter-spacing:.06em;margin-top:2px}
+
+.form{max-width:560px;margin-top:32px}
+.f{margin-bottom:16px}
+.f label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+html[lang="ta"] .f label{font-family:var(--body);letter-spacing:0;text-transform:none;font-size:12.5px}
+.f input,.f select,.f textarea{
+  width:100%;background:var(--ink-2);border:1px solid var(--rule);
+  color:var(--paper);font-family:var(--body);font-size:15px;padding:11px 13px;
+}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--gold);outline:none}
+.f textarea{min-height:88px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:600px){.row2{grid-template-columns:1fr 1fr}}
+.approve-note{
+  border-left:2px solid var(--gold);padding:12px 0 12px 16px;margin:26px 0 0;
+  font-size:13.5px;color:var(--muted);
+}
+
+footer{border-top:1px solid var(--rule);padding:36px var(--pad)}
+.foot{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.foot p{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.langs{display:flex;gap:14px;font-family:var(--mono);font-size:11.5px}
+.langs a{color:var(--faint);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+.langs a:hover{color:var(--paper)}
+.langs a.on{color:var(--gold);border-bottom-color:var(--gold)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a href="#top" class="mark">Jurupinjam<span data-i18n="brand.sub">Sistem Pengurusan Pinjaman</span></a>
+    <div class="nav-actions">
+      <div class="nav-tabs">
+        <a href="/signup" class="nav-tab" id="tabSignup">Sign Up</a>
+        <a href="/app" class="nav-tab" id="tabLogin">Log In</a>
+        <a href="#access" class="nav-tab" id="tabRequest">Request Access</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="band hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow" data-i18n="hero.eyebrow">Loan management · Malaysia</div>
+        <h1 data-i18n="hero.h1">Your loan book,<br>off the spreadsheet.</h1>
+        <p class="lede" data-i18n="hero.lede">Jurupinjam holds the whole operation in one place — borrowers, loans, agents, payments and Schedule&nbsp;J agreements. Arrears calculate themselves. Agents see only their own book. Every entry is signed and dated.</p>
+        <div class="hero-cta">
+          <a class="btn gold lg" href="#access" data-i18n="hero.cta">Request access</a>
+          <span class="cta-note" data-i18n="hero.ctaNote">Reviewed and approved before activation</span>
+        </div>
+      </div>
+
+      <div class="ledger" role="img" data-i18n-attr="aria-label|ledger.alt" aria-label="Example loan book showing five borrowers, their principal, next due date and arrears">
+        <div class="ledger-head">
+          <span class="t" data-i18n="ledger.title">Collection sheet</span>
+          <span class="d" data-i18n="ledger.today">Today</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="ledger.borrower">Borrower</th>
+              <th data-i18n="ledger.due">Next due</th>
+              <th class="n" data-i18n="ledger.out">Outstanding</th>
+              <th class="n" data-i18n="ledger.arrears">Arrears</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-in" style="animation-delay:.05s"><td class="name">Surinder A/L M.</td><td class="due">12 Aug</td><td class="n">10,000.00</td><td class="n ok">—</td></tr>
+            <tr class="row-in" style="animation-delay:.12s"><td class="name">Nurul Ain binti H.</td><td class="due">14 Aug</td><td class="n">6,500.00</td><td class="n ok">—</td></tr>
+            <tr class="row-in" style="animation-delay:.19s"><td class="name">Christopher T.</td><td class="due">04 Aug</td><td class="n">5,000.00</td><td class="n arrears">250.00</td></tr>
+            <tr class="row-in" style="animation-delay:.26s"><td class="name">Manimala D.</td><td class="due">18 Aug</td><td class="n">5,000.00</td><td class="n ok">—</td></tr>
+            <tr class="row-in" style="animation-delay:.33s"><td class="name">Addy bin Rahman</td><td class="due">04 Aug</td><td class="n">3,000.00</td><td class="n arrears">150.00</td></tr>
+          </tbody>
+        </table>
+        <div class="ledger-foot">
+          <span data-i18n="ledger.active">8 active loans</span>
+          <span><span data-i18n="ledger.outLabel">Out:</span> <b>RM 47,000.00</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split">
+      <div>
+        <div class="eyebrow" data-i18n="problem.eyebrow">The problem</div>
+        <h2 style="margin:16px 0 0" data-i18n="problem.h2">A spreadsheet does<br>not tell you it is wrong.</h2>
+      </div>
+      <div style="display:grid;gap:16px;align-content:start">
+        <p data-i18n="problem.p1">One file, one laptop, one person who understands the formulas. Arrears are worked out by hand at month end, which is the last moment you want to discover them.</p>
+        <p data-i18n="problem.p2">Agents ring to ask what a borrower owes. Agreements are retyped from scratch each time. And when a figure is disputed, there is no record of who entered it or when.</p>
+        <p data-i18n="problem.p3">None of this is carelessness. It is what happens when a book outgrows the tool holding it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="eyebrow" data-i18n="caps.eyebrow">What it does</div>
+      <h2 style="margin:16px 0 0" data-i18n="caps.h2">Six things, done properly.</h2>
+
+      <div class="entries">
+        <div class="entry">
+          <div class="no">01</div>
+          <div><h3 data-i18n="caps.1t">The loan book</h3></div>
+          <p data-i18n="caps.1p">Interest-only, principal plus interest, flat or reducing balance. Schedules generate themselves, arrears age into 30/60/90 buckets, and part payments, early settlement and restructuring are all handled.</p>
+        </div>
+        <div class="entry">
+          <div class="no">02</div>
+          <div><h3 data-i18n="caps.2t">Collection sheets</h3></div>
+          <p data-i18n="caps.2p">Each agent opens the app and sees who is due today, how much, and how far behind. Payments are recorded on the spot and the balance updates immediately.</p>
+        </div>
+        <div class="entry">
+          <div class="no">03</div>
+          <div><h3 data-i18n="caps.3t">Schedule J agreements</h3></div>
+          <p data-i18n="caps.3p">Filled from the loan you just created, with your company name, licence number and address. Check it, sign it, and it stores against the borrower's file permanently.</p>
+        </div>
+        <div class="entry">
+          <div class="no">04</div>
+          <div><h3 data-i18n="caps.4t">Agent commission</h3></div>
+          <p data-i18n="caps.4p">Calculated against what is actually collected, visible to the agent as it builds. No month-end reconciliation, no arguments about the figure.</p>
+        </div>
+        <div class="entry">
+          <div class="no">05</div>
+          <div><h3 data-i18n="caps.5t">Audit trail</h3></div>
+          <p data-i18n="caps.5p">Every record shows who created it, who changed it and when. Nothing is deleted silently. If a figure is ever questioned, the history answers it.</p>
+        </div>
+        <div class="entry">
+          <div class="no">06</div>
+          <div><h3 data-i18n="caps.6t">Portfolio view</h3></div>
+          <p data-i18n="caps.6p">Capital deployed against capital recovered, collection rate by agent, and cash expected over the coming months — drawn from the schedules, not estimated.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="eyebrow" data-i18n="imp.eyebrow">Moving across</div>
+      <h2 style="margin:16px 0 18px" data-i18n="imp.h2">Bring the spreadsheet.<br>We will read it.</h2>
+      <p class="lede" data-i18n="imp.lede">Nobody retypes three hundred borrowers to try a new system. Upload the file you already keep — we work out which column is which, show you what we found, and flag anything that looks wrong before a single record is saved.</p>
+
+      <div class="convert">
+        <div class="slab">
+          <div class="cap" data-i18n="imp.before">Your file</div>
+          <div class="messy">
+            Name&nbsp;&nbsp;| Amt | Int | Start | Notes<br>
+            Surinder | 10000 | 5% | 3/1/26 | paid<br>
+            surinder a/l m | &nbsp;&nbsp;— | 0.05 | Jan&nbsp;26 | dup?<br>
+            <s>TOTAL — 47000</s>
+          </div>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="slab">
+          <div class="cap" data-i18n="imp.after">After mapping</div>
+          <div class="clean">
+            <span class="k" data-i18n="imp.kBorrower">Borrower</span><span class="v">Surinder A/L M.</span><br>
+            <span class="k" data-i18n="imp.kPrincipal">Principal</span><span class="v">RM 10,000.00</span><br>
+            <span class="k" data-i18n="imp.kRate">Rate</span><span class="v" data-i18n="imp.vRate">5.00% / month</span><br>
+            <span class="k" data-i18n="imp.kDraw">Drawdown</span><span class="v">03 Jan 2026</span><br>
+            <span class="k" data-i18n="imp.kFlag">Flagged</span><span class="v" style="color:var(--red)" data-i18n="imp.vFlag">1 possible duplicate</span>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:22px;font-size:14px" data-i18n="imp.foot">Every import can be reversed in one step. Above a few hundred loans, send us the file and we will do it for you.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="eyebrow" data-i18n="roles.eyebrow">Who sees what</div>
+      <h2 style="margin:16px 0 0" data-i18n="roles.h2">Access follows the role.</h2>
+      <div class="roles">
+        <div class="role">
+          <div class="who" data-i18n="roles.1w">Company admin</div>
+          <p data-i18n="roles.1p">Full control of your book. Adds agents, records payments, approves agreements, sees every figure and every change.</p>
+        </div>
+        <div class="role">
+          <div class="who" data-i18n="roles.2w">Agent</div>
+          <p data-i18n="roles.2p">Only the borrowers assigned to them. Can add borrowers and draft loans; cannot record payments, settle loans or delete records.</p>
+        </div>
+        <div class="role">
+          <div class="who" data-i18n="roles.3w">Borrower</div>
+          <p data-i18n="roles.3p">Their own balance, schedule and receipts. Nothing else, and no access to anyone else's file.</p>
+        </div>
+        <div class="role">
+          <div class="who">Jurupinjam</div>
+          <p data-i18n="roles.4p">We see that your account exists and how much of it you are using. Your borrower and loan records are yours.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="eyebrow" data-i18n="soon.eyebrow">On the roadmap</div>
+      <h2 style="margin:16px 0 18px" data-i18n="soon.h2">Being built next.</h2>
+      <p class="lede" data-i18n="soon.lede">Listed here because they are planned, not because they are ready. Nothing below is available yet.</p>
+
+      <div class="roles">
+        <div class="role">
+          <div class="who" data-i18n="soon.1w">Tax-ready reports</div>
+          <p data-i18n="soon.1p">Interest income by month, principal movement, bad debt provisioning and commission expense — in the form your accountant asks for at year end. Exports as a journal file your existing accounting software can read.</p>
+        </div>
+        <div class="role">
+          <div class="who" data-i18n="soon.2w">WhatsApp reminders</div>
+          <p data-i18n="soon.2p">Sent before a payment falls due, and again when it is missed. Receipts delivered the same way.</p>
+        </div>
+        <div class="role">
+          <div class="who" data-i18n="soon.3w">Borrower access</div>
+          <p data-i18n="soon.3p">A link where a borrower checks their own balance, schedule and receipts, instead of calling the agent to ask.</p>
+        </div>
+        <div class="role">
+          <div class="who" data-i18n="soon.4w">Offline collection</div>
+          <p data-i18n="soon.4p">Agents record payments on the phone without signal, syncing when they are back in coverage.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="eyebrow" data-i18n="price.eyebrow">Pricing</div>
+      <h2 style="margin:16px 0 0" data-i18n="price.h2">Priced on the size of your book.</h2>
+      <div class="tiers">
+        <div class="tier">
+          <div class="nm" data-i18n="price.1n">Starter</div>
+          <div class="sz" data-i18n="price.1s">Up to 100 borrowers · 3 users · no agents</div>
+          <div class="pr">RM 99<small data-i18n="price.per">per month</small></div>
+        </div>
+        <div class="tier">
+          <div class="nm" data-i18n="price.2n">Professional</div>
+          <div class="sz" data-i18n="price.2s">Up to 500 borrowers · 3 users · 10 agents · audit trail and compliance reports</div>
+          <div class="pr">RM 299<small data-i18n="price.per2">per month</small></div>
+        </div>
+        <div class="tier">
+          <div class="nm" data-i18n="price.3n">Enterprise</div>
+          <div class="sz" data-i18n="price.3s">Unlimited borrowers, users and agents · API access · assisted migration</div>
+          <div class="pr">RM 599<small data-i18n="price.per3">per month</small></div>
+        </div>
+      </div>
+      <p style="margin-top:20px;font-size:13.5px" data-i18n="price.foot">Billed monthly, cancel any time. Your data exports in full whenever you ask for it.</p>
+    </div>
+  </section>
+
+  <section class="band" id="access">
+    <div class="wrap split">
+      <div>
+        <div class="eyebrow" data-i18n="acc.eyebrow">Request access</div>
+        <h2 style="margin:16px 0 18px" data-i18n="acc.h2">Tell us about<br>your operation.</h2>
+        <p data-i18n="acc.p">Accounts are reviewed before they are activated. We will come back to you within two working days, and we will ask to see your lending licence where one applies.</p>
+        <div class="approve-note" data-i18n="acc.note">We approve each account by hand. It is slower than a sign-up button, and it is the reason lenders are willing to put their book in here.</div>
+      </div>
+
+      <div class="form">
+        <div class="f">
+          <label for="co" data-i18n="acc.company">Company name</label>
+          <input id="co" type="text">
+        </div>
+        <div class="row2">
+          <div class="f">
+            <label for="nm" data-i18n="acc.name">Your name</label>
+            <input id="nm" type="text">
+          </div>
+          <div class="f">
+            <label for="ph" data-i18n="acc.mobile">Mobile</label>
+            <input id="ph" type="tel" placeholder="+60">
+          </div>
+        </div>
+        <div class="f">
+          <label for="em" data-i18n="acc.email">Email</label>
+          <input id="em" type="email">
+        </div>
+        <div class="row2">
+          <div class="f">
+            <label for="lic" data-i18n="acc.licence">Lending licence no.</label>
+            <input id="lic" type="text" data-i18n-attr="placeholder|acc.licencePh" placeholder="If applicable">
+          </div>
+          <div class="f">
+            <label for="bk" data-i18n="acc.book">Borrowers on your book</label>
+            <select id="bk">
+              <option data-i18n="acc.b1">Under 50</option>
+              <option data-i18n="acc.b2">50 – 100</option>
+              <option data-i18n="acc.b3">100 – 500</option>
+              <option data-i18n="acc.b4">500 – 1,000</option>
+              <option data-i18n="acc.b5">Over 1,000</option>
+            </select>
+          </div>
+        </div>
+        <div class="f">
+          <label for="msg" data-i18n="acc.msg">Anything we should know</label>
+          <textarea id="msg"></textarea>
+        </div>
+        <button class="btn gold lg" style="width:100%" onclick="sendRequest()" data-i18n="acc.send">Send request</button>
+        <p id="formNote" style="font-family:var(--body);font-size:12.5px;margin-top:12px;color:var(--faint)" data-i18n="acc.privacy">Your details go straight to us. No mailing list.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot">
+    <p data-i18n="foot.left">Jurupinjam · Loan management</p>
+    <div class="langs" id="langs"></div>
+    <p>jurupinjam.com</p>
+  </div>
+</footer>
+
+<script>
+var CONTACT_WHATSAPP = "60193833615";
+var CONTACT_EMAIL    = "hello@jurupinjam.com";
+var LANG = {
+  en: {
+    label: "English",
+    "brand.sub": "Loan management",
+    "nav.login": "Log in",
+    "nav.request": "Request access",
+    "hero.eyebrow": "Loan management · Malaysia",
+    "hero.h1": "Your loan book,<br>off the spreadsheet.",
+    "hero.lede": "Jurupinjam holds the whole operation in one place — borrowers, loans, agents, payments and Schedule&nbsp;J agreements. Arrears calculate themselves. Agents see only their own book. Every entry is signed and dated.",
+    "hero.cta": "Request access",
+    "hero.ctaNote": "Reviewed and approved before activation",
+    "ledger.alt": "Example loan book showing five borrowers, their outstanding balance, next due date and arrears",
+    "ledger.title": "Collection sheet",
+    "ledger.today": "Today",
+    "ledger.borrower": "Borrower",
+    "ledger.due": "Next due",
+    "ledger.out": "Outstanding",
+    "ledger.arrears": "Arrears",
+    "ledger.active": "8 active loans",
+    "ledger.outLabel": "Out:",
+    "problem.eyebrow": "The problem",
+    "problem.h2": "A spreadsheet does<br>not tell you it is wrong.",
+    "problem.p1": "One file, one laptop, one person who understands the formulas. Arrears are worked out by hand at month end, which is the last moment you want to discover them.",
+    "problem.p2": "Agents ring to ask what a borrower owes. Agreements are retyped from scratch each time. And when a figure is disputed, there is no record of who entered it or when.",
+    "problem.p3": "None of this is carelessness. It is what happens when a book outgrows the tool holding it.",
+    "caps.eyebrow": "What it does",
+    "caps.h2": "Six things, done properly.",
+    "caps.1t": "The loan book",
+    "caps.1p": "Interest-only, principal plus interest, flat or reducing balance. Schedules generate themselves, arrears age into 30/60/90 buckets, and part payments, early settlement and restructuring are all handled.",
+    "caps.2t": "Collection sheets",
+    "caps.2p": "Each agent opens the app and sees who is due today, how much, and how far behind. Payments are recorded on the spot and the balance updates immediately.",
+    "caps.3t": "Schedule J agreements",
+    "caps.3p": "Filled from the loan you just created, with your company name, licence number and address. Check it, sign it, and it stores against the borrower's file permanently.",
+    "caps.4t": "Agent commission",
+    "caps.4p": "Calculated against what is actually collected, visible to the agent as it builds. No month-end reconciliation, no arguments about the figure.",
+    "caps.5t": "Audit trail",
+    "caps.5p": "Every record shows who created it, who changed it and when. Nothing is deleted silently. If a figure is ever questioned, the history answers it.",
+    "caps.6t": "Portfolio view",
+    "caps.6p": "Capital deployed against capital recovered, collection rate by agent, and cash expected over the coming months — drawn from the schedules, not estimated.",
+    "imp.eyebrow": "Moving across",
+    "imp.h2": "Bring the spreadsheet.<br>We will read it.",
+    "imp.lede": "Nobody retypes three hundred borrowers to try a new system. Upload the file you already keep — we work out which column is which, show you what we found, and flag anything that looks wrong before a single record is saved.",
+    "imp.before": "Your file",
+    "imp.after": "After mapping",
+    "imp.kBorrower": "Borrower",
+    "imp.kPrincipal": "Principal",
+    "imp.kRate": "Rate",
+    "imp.vRate": "5.00% / month",
+    "imp.kDraw": "Drawdown",
+    "imp.kFlag": "Flagged",
+    "imp.vFlag": "1 possible duplicate",
+    "imp.foot": "Every import can be reversed in one step. Above a few hundred loans, send us the file and we will do it for you.",
+    "roles.eyebrow": "Who sees what",
+    "roles.h2": "Access follows the role.",
+    "roles.1w": "Company admin",
+    "roles.1p": "Full control of your book. Adds agents, records payments, approves agreements, sees every figure and every change.",
+    "roles.2w": "Agent",
+    "roles.2p": "Only the borrowers assigned to them. Can add borrowers and draft loans; cannot record payments, settle loans or delete records.",
+    "roles.3w": "Borrower",
+    "roles.3p": "Their own balance, schedule and receipts. Nothing else, and no access to anyone else's file.",
+    "roles.4p": "We see that your account exists and how much of it you are using. Your borrower and loan records are yours.",
+    "soon.eyebrow": "On the roadmap",
+    "soon.h2": "Being built next.",
+    "soon.lede": "Listed here because they are planned, not because they are ready. Nothing below is available yet.",
+    "soon.1w": "Tax-ready reports",
+    "soon.1p": "Interest income by month, principal movement, bad debt provisioning and commission expense — in the form your accountant asks for at year end. Exports as a journal file your existing accounting software can read.",
+    "soon.2w": "WhatsApp reminders",
+    "soon.2p": "Sent before a payment falls due, and again when it is missed. Receipts delivered the same way.",
+    "soon.3w": "Borrower access",
+    "soon.3p": "A link where a borrower checks their own balance, schedule and receipts, instead of calling the agent to ask.",
+    "soon.4w": "Offline collection",
+    "soon.4p": "Agents record payments on the phone without signal, syncing when they are back in coverage.",
+    "price.eyebrow": "Pricing",
+    "price.h2": "Priced on the size of your book.",
+    "price.1n": "Starter",
+    "price.1s": "Up to 100 borrowers · 3 users · no agents",
+    "price.2n": "Professional",
+    "price.2s": "Up to 500 borrowers · 3 users · 10 agents · audit trail and compliance reports",
+    "price.3n": "Enterprise",
+    "price.3s": "Unlimited borrowers, users and agents · API access · assisted migration",
+    "price.per": "per month",
+    "price.per2": "per month",
+    "price.per3": "per month",
+    "price.foot": "Billed monthly, cancel any time. Your data exports in full whenever you ask for it.",
+    "acc.eyebrow": "Request access",
+    "acc.h2": "Tell us about<br>your operation.",
+    "acc.p": "Accounts are reviewed before they are activated. We will come back to you within two working days, and we will ask to see your lending licence where one applies.",
+    "acc.note": "We approve each account by hand. It is slower than a sign-up button, and it is the reason lenders are willing to put their book in here.",
+    "acc.company": "Company name",
+    "acc.name": "Your name",
+    "acc.mobile": "Mobile",
+    "acc.email": "Email",
+    "acc.licence": "Lending licence no.",
+    "acc.licencePh": "If applicable",
+    "acc.book": "Borrowers on your book",
+    "acc.b1": "Under 50",
+    "acc.b2": "50 – 100",
+    "acc.b3": "100 – 500",
+    "acc.b4": "500 – 1,000",
+    "acc.b5": "Over 1,000",
+    "acc.msg": "Anything we should know",
+    "acc.send": "Send request",
+    "acc.privacy": "Your details go straight to us. No mailing list.",
+    "acc.required": "Company, name, mobile and email are needed before we can send this.",
+    "acc.opening": "Opening WhatsApp. If nothing happens, email",
+    "foot.left": "Jurupinjam · Loan management"
+  },
+  ms: { label: "Bahasa Melayu" },
+  ta: { label: "தமிழ்" }
+};
+
+function ready(code){ return Object.keys(LANG[code] || {}).length > 1; }
+function loadTamilFont(){
+  if(document.getElementById("taFont")) return;
+  var l = document.createElement("link");
+  l.id = "taFont";
+  l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Tamil:wght@500;600&display=swap";
+  document.head.appendChild(l);
+}
+function t(key){
+  var cur = LANG[CURRENT] || {};
+  return (cur[key] !== undefined) ? cur[key] : LANG.en[key];
+}
+var CURRENT = "en";
+function applyLang(code){
+  if(!LANG[code]) code = "en";
+  CURRENT = code;
+  document.documentElement.lang = code;
+  if(code === "ta") loadTamilFont();
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var v = t(el.getAttribute("data-i18n"));
+    if(v !== undefined) el.innerHTML = v;
+  });
+  document.querySelectorAll("[data-i18n-attr]").forEach(function(el){
+    el.getAttribute("data-i18n-attr").split(",").forEach(function(pair){
+      var bits = pair.split("|");
+      var v = t(bits[1]);
+      if(v !== undefined) el.setAttribute(bits[0], v);
+    });
+  });
+  drawSwitcher();
+}
+function drawSwitcher(){
+  var avail = ["en"].concat(["ms","ta"].filter(ready));
+  var box = document.getElementById("langs");
+  if(avail.length < 2){ box.innerHTML = ""; return; }
+  box.innerHTML = avail.map(function(c){
+    return '<a href="?lang=' + c + '" class="' + (c === CURRENT ? "on" : "") + '">' + LANG[c].label + '</a>';
+  }).join("");
+}
+(function init(){
+  var q = new URLSearchParams(location.search).get("lang");
+  var pick = (q && LANG[q] && (q === "en" || ready(q))) ? q : "en";
+  applyLang(pick);
+})();
+
+function val(id){ return (document.getElementById(id).value || "").trim(); }
+function sendRequest(){
+  var co = val("co"), nm = val("nm"), ph = val("ph"), em = val("em");
+  var note = document.getElementById("formNote");
+  if(!co || !nm || !ph || !em){
+    note.textContent = t("acc.required");
+    note.style.color = "var(--red)";
+    return;
+  }
+  var lines = [
+    "Jurupinjam — access request",
+    "",
+    "Company: " + co,
+    "Name: " + nm,
+    "Mobile: " + ph,
+    "Email: " + em,
+    "Licence: " + (val("lic") || "not stated"),
+    "Book size: " + document.getElementById("bk").value,
+    "",
+    "Notes: " + (val("msg") || "—")
+  ].join("\n");
+  window.open("https://wa.me/" + CONTACT_WHATSAPP + "?text=" + encodeURIComponent(lines), "_blank");
+  note.innerHTML = t("acc.opening") + ' <a href="mailto:' + CONTACT_EMAIL +
+    '" style="color:var(--gold)">' + CONTACT_EMAIL + '</a>.';
+  note.style.color = "var(--muted)";
+}
+
+/* Highlight active tab */
+(function() {
+  const path = window.location.pathname;
+  document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+  if (path === '/app') {
+    document.getElementById('tabLogin')?.classList.add('active');
+  } else if (path === '/signup') {
+    document.getElementById('tabSignup')?.classList.add('active');
+  } else {
+    document.getElementById('tabSignup')?.classList.add('active');
+  }
+})();
+</script>
+
+</body>
+</html>
