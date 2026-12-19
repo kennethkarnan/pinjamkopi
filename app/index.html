@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pinjamkopi — Admin</title>
+<title>Jurupinjam — Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -299,7 +299,7 @@
 </div>
 
 <script>
-const SUPABASE_URL = 'https://kdnpbcnunpvrixdymfla.supabase.co';
+const SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_sf9EI_kcRXqyjTGklRsjJQ_qlrz98E0';
 let sb = null;
 
@@ -508,7 +508,7 @@ async function mfaGate() {
   } else {
     // Clear any half-finished set-up from an earlier attempt
     for (const x of all.filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: x.id });
-    const { data: en, error: ee } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Pinjamkopi ' + Date.now() });
+    const { data: en, error: ee } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Jurupinjam ' + Date.now() });
     if (ee) throw ee;
     mfa = { mode: 'enroll', factorId: en.id, qr: en.totp.qr_code, secret: en.totp.secret };
   }
@@ -557,14 +557,14 @@ function mfaScreenHTML() {
   if (mfa.mode === 'verify') {
     return `<div class="login-container"><div class="login-form" style="max-width:360px">
       <h2 style="font-family:'Fraunces',Georgia,serif">Enter your code</h2>
-      <p style="color:var(--muted);font-size:13px;margin:6px 0 14px">Open your authenticator app and type the 6-digit code shown for <b>Pinjamkopi</b>.</p>
+      <p style="color:var(--muted);font-size:13px;margin:6px 0 14px">Open your authenticator app and type the 6-digit code shown for <b>Jurupinjam</b>.</p>
       ${codeBox}
       <p style="color:var(--faint);font-size:11.5px;margin-top:14px">Lost your phone? Contact your company admin to reset your authenticator.</p>
     </div></div>`;
   }
   return `<div class="login-container"><div class="login-form" style="max-width:420px">
     <h2 style="font-family:'Fraunces',Georgia,serif">Set up 2-step sign-in</h2>
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 12px">Pinjamkopi holds borrowers' personal and financial records, so every account must use an authenticator app. This takes about a minute and only happens once.</p>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 12px">Jurupinjam holds borrowers' personal and financial records, so every account must use an authenticator app. This takes about a minute and only happens once.</p>
     <ol style="color:var(--bone);font-size:13px;line-height:1.6;padding-left:18px;margin:0 0 12px">
       <li>On your phone, install <b>Google Authenticator</b> or <b>Microsoft Authenticator</b> (free).</li>
       <li>In the app, tap <b>+</b> and choose <b>Scan a QR code</b>, then scan this:</li>
@@ -1762,7 +1762,7 @@ async function markReminderSent() {
 
 // ---- KPKT interest rate limits -----------------------------------------
 // Moneylenders Act: unsecured loans at most 18% a year, secured at most 12%.
-// Pinjamkopi records rates per month, so: 1.5% unsecured, 1% secured.
+// Jurupinjam records rates per month, so: 1.5% unsecured, 1% secured.
 // The database enforces the same limits on every new loan and agreement.
 // Legal rate limits (s17A). PREPARED BUT OFF until the lawyers clear it.
 // Flip to true to switch on all checks, warnings and per-year wording.
@@ -1784,7 +1784,7 @@ function updateLoanRateHint() {
 }
 
 // ---- Tax agent pack (admin only) ----------------------------------------
-// Year-end figures for GM's accountant, straight from Pinjamkopi records.
+// Year-end figures for GM's accountant, straight from Jurupinjam records.
 // Cash basis (what was received) and accrual basis (what fell due) are both
 // given; the accountant decides the treatment.
 let taxFrom = `${new Date().getFullYear()}-01-01`, taxTo = `${new Date().getFullYear()}-12-31`;
@@ -1945,7 +1945,7 @@ async function downloadTaxPack() {
   };
   add('Summary', [
     [`${co.name || 'Company'} — tax agent pack`], [`Licence no.: ${co.licence_no || '-'}`],
-    [`Period: ${taxFrom} to ${taxTo}${d.capped ? ` (figures up to ${d.asAt}, period not yet ended)` : ''}`], [`Prepared from Pinjamkopi records on ${isoDate(new Date())}. Approved payments only. Figures in RM.`], [],
+    [`Period: ${taxFrom} to ${taxTo}${d.capped ? ` (figures up to ${d.asAt}, period not yet ended)` : ''}`], [`Prepared from Jurupinjam records on ${isoDate(new Date())}. Approved payments only. Figures in RM.`], [],
     ['Item', 'Amount (RM)', 'Notes'],
     ['Loans disbursed (count)', s.disbursedCount, ''],
     ['Loans disbursed (principal)', s.disbursed, 'See Disbursements sheet'],
@@ -1957,7 +1957,7 @@ async function downloadTaxPack() {
     ['Instalments overdue at period end', s.arrears, 'See Receivables ageing sheet'],
     ['Loans over 90 days overdue (principal)', s.over90Principal, `${s.over90Count} loans: possible bad-debt provision, accountant to decide`],
     ['Loans settled in the period', s.settledInPeriod, ''],
-    [], ['Note: these are operational records, not audited accounts. Expenses are not recorded in Pinjamkopi.'],
+    [], ['Note: these are operational records, not audited accounts. Expenses are not recorded in Jurupinjam.'],
   ], [44, 16, 60]);
   add('Payments received', [['Date', 'Borrower', 'Loan ref', 'Amount', 'Principal', 'Interest', 'Slip ref', 'Paid into'], ...d.payments], [12, 22, 12, 12, 12, 12, 18, 50]);
   add('Loans', [['Loan ref', 'Borrower', 'Start date', 'Principal', 'Rate %/mo', 'Type', 'Term (mo)', 'Status', 'Settled on', 'Interest received in period', 'Interest received to period end', 'Principal repaid to period end', 'Principal outstanding at period end'], ...d.loans], [12, 22, 12, 12, 10, 20, 10, 10, 12, 16, 16, 16, 18]);
@@ -1969,7 +1969,7 @@ async function downloadTaxPack() {
     ['Totals by account'], ['Account', 'Total received (RM)'],
     ...R.keys.map((k, i) => [k, R.totals[i]]), ['All accounts', R.totals.reduce((t, x) => t + x, 0)], [],
     ['By month'], ['Month', ...R.keys, 'Total'], ...R.byMonth, [],
-    ['Approved receiving accounts (as set in Pinjamkopi)'], ['Account', 'Approved from', 'Approved until'], ...R.periods, [],
+    ['Approved receiving accounts (as set in Jurupinjam)'], ['Account', 'Approved from', 'Approved until'], ...R.periods, [],
     ['Every payment'], ['Payment date', 'Borrower', 'Loan ref', 'Amount (RM)', 'Slip ref', 'Transfer date on slip', 'Paid into'], ...R.lines,
   ], [52, 22, 22, 22, 22, 18, 52]);
   add('Disbursements', [['Date', 'Borrower', 'Loan ref', 'Principal', 'Rate %/mo', 'Type', 'Term (mo)'], ...d.disbursements], [12, 22, 12, 12, 10, 20, 10]);
@@ -1977,7 +1977,7 @@ async function downloadTaxPack() {
 }
 
 // ---- Borrower credit score ---------------------------------------------
-// Built only from Pinjamkopi payment history. Each due date is matched with
+// Built only from Jurupinjam payment history. Each due date is matched with
 // the payment (oldest month first) that covered it, so we know how many days
 // late it was paid. Score out of 100:
 //   on-time record 35 · how late 15 · current arrears 35 · track record 15
@@ -2099,7 +2099,7 @@ function agentSummaryText(agent) {
   const sum = arr => arr.reduce((t, x) => t + x.s.behind, 0);
   const totalBehind = sum(longOD) + sum(shortOD);
 
-  const out = [`Hi ${first}, here's your Pinjamkopi collection summary for *${summaryPeriodLabel()}*.`, ''];
+  const out = [`Hi ${first}, here's your Jurupinjam collection summary for *${summaryPeriodLabel()}*.`, ''];
   if (longOD.length) out.push(`🔴 *Over 30 days late (${longOD.length}): RM${fmt(sum(longOD))}*`, ...longOD.map(line), '');
   if (shortOD.length) out.push(`🟠 *Under 30 days late (${shortOD.length}): RM${fmt(sum(shortOD))}*`, ...shortOD.map(line), '');
   if (soon.length) out.push(`📅 *Due in the next 2 weeks*`, ...soon.map(({ l, s }) => `• ${bn(l)}: RM${fmt(s.monthly)} on ${s.nextDue.toLocaleDateString('en-MY', { day: 'numeric', month: 'short' })}`), '');
@@ -2107,7 +2107,7 @@ function agentSummaryText(agent) {
   out.push(`*Total behind: RM${fmt(totalBehind)}* across ${longOD.length + shortOD.length} loan${longOD.length + shortOD.length === 1 ? '' : 's'} (${loans.length} active).`);
   if (pendingPays) out.push(`⏳ ${pendingPays} payment${pendingPays === 1 ? '' : 's'} waiting for my approval.`);
   if (readyRem) out.push(`📤 ${readyRem} approved reminder${readyRem === 1 ? '' : 's'} ready for you to send.`);
-  out.push('', 'Please follow up the overdue accounts, starting with the oldest. Record each payment with its bank-in slip, and use *✉ Reminder* in Pinjamkopi for any message to a borrower. Thank you 🙏');
+  out.push('', 'Please follow up the overdue accounts, starting with the oldest. Record each payment with its bank-in slip, and use *✉ Reminder* in Jurupinjam for any message to a borrower. Thank you 🙏');
   return out.join('\n');
 }
 
@@ -2226,7 +2226,7 @@ function dashboardAttentionHTML(isAdmin) {
           <td style="text-align:right"><button class="btn sm" onclick="expandedLoan='${l.id}';goto('loans')">View</button></td></tr>`;
       }).join('');
       parts.push(attentionCard('Loans above the legal rate', over.length, 'var(--red)',
-        `<div style="color:var(--muted);font-size:12.5px;margin:-4px 0 10px">These loans were made before the KPKT limits were enforced in Pinjamkopi. Restructure them on your lawyer's advice. No new loan or agreement can be issued above the limit.</div>
+        `<div style="color:var(--muted);font-size:12.5px;margin:-4px 0 10px">These loans were made before the KPKT limits were enforced in Jurupinjam. Restructure them on your lawyer's advice. No new loan or agreement can be issued above the limit.</div>
         <table class="table" style="margin:0"><thead><tr><th>BORROWER</th><th>OUTSTANDING</th><th>CURRENT RATE</th><th>LEGAL LIMIT</th><th></th></tr></thead><tbody>${rows}</tbody></table>`));
     }
   }
@@ -3694,7 +3694,7 @@ function render() {
   if (mfa) { root.innerHTML = mfaScreenHTML(); return; }
 
   if (!currentUser) {
-    root.innerHTML = `<div class="login-container"><div class="login-form"><h2 style="font-family:'Fraunces',Georgia,serif">Pinjamkopi</h2>${idleNoticeHTML()}<input type="email" id="email" placeholder="Email"><input type="password" id="pass" placeholder="Password"><button class="btn gold" style="width:100%;margin-top:4px" onclick="login(document.getElementById('email').value, document.getElementById('pass').value)">Sign In</button></div></div>`;
+    root.innerHTML = `<div class="login-container"><div class="login-form"><h2 style="font-family:'Fraunces',Georgia,serif">Jurupinjam</h2>${idleNoticeHTML()}<input type="email" id="email" placeholder="Email"><input type="password" id="pass" placeholder="Password"><button class="btn gold" style="width:100%;margin-top:4px" onclick="login(document.getElementById('email').value, document.getElementById('pass').value)">Sign In</button></div></div>`;
     return;
   }
 
@@ -3958,7 +3958,7 @@ function render() {
     </div>`;
   }
   
-  root.innerHTML = `<div class="shell"><div class="side"><div class="brand"><div class="mark">⚡</div><h1>Pinjamkopi</h1></div><div id="nav" class="nav">
+  root.innerHTML = `<div class="shell"><div class="side"><div class="brand"><div class="mark">⚡</div><h1>Jurupinjam</h1></div><div id="nav" class="nav">
     <button data-tab="dash" class="${tab==='dash'?'on':''}" onclick="goto('dash')">📊 Dashboard</button>
     ${isAdmin ? `<button data-tab="agreements" class="${tab==='agreements'?'on':''}" onclick="goto('agreements')">📋 Agreements</button>` : ''}
     <button data-tab="loans" class="${tab==='loans'?'on':''}" onclick="goto('loans')">💰 Loans</button>
